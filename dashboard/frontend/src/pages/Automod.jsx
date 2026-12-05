@@ -142,7 +142,7 @@ export default function Automod() {
       bannedWords: { enabled: false, words: [], action: 'delete', ignoredChannels: [], ignoredRoles: [], ...(isPlainObject(raw.bannedWords) ? raw.bannedWords : {}) },
       invite: { enabled: false, action: 'delete', ignoredChannels: [], ignoredRoles: [], ...(isPlainObject(raw.invite) ? raw.invite : {}) },
       link: {
-        enabled: false, mode: 'all', allowedDomains: [], blockedDomains: [], action: 'delete', ignoredChannels: [], ignoredRoles: [],
+        enabled: false, mode: 'all', allowedDomains: [], blockedDomains: [], allowGifs: true, action: 'delete', ignoredChannels: [], ignoredRoles: [],
         ...(isPlainObject(raw.link) ? raw.link : {}),
         newMemberLockout: { enabled: false, minutes: 60, ...(isPlainObject(raw.link?.newMemberLockout) ? raw.link.newMemberLockout : {}) }
       },
@@ -239,6 +239,15 @@ export default function Automod() {
           onToggle={v => updateFeature('link', { enabled: v })}
         >
           <ActionSelect value={cfg.link.action} onChange={v => updateFeature('link', { action: v })} />
+
+          <div>
+            <Toggle
+              checked={cfg.link.allowGifs}
+              onChange={v => updateFeature('link', { allowGifs: v })}
+              label="Toujours autoriser les GIF (Tenor, Giphy, .gif)"
+            />
+            <p className="text-[11px] text-white/30 mt-1.5">Ces liens ne sont jamais considérés comme des "liens externes", quel que soit le mode ci-dessous.</p>
+          </div>
 
           <div>
             <label className="label mb-2">Mode</label>

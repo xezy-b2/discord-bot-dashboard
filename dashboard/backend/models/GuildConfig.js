@@ -81,6 +81,7 @@ const AutomodSchema = new Schema({
     mode: { type: String, enum: ['all', 'whitelist', 'blacklist'], default: 'all' }, // all = bloque tous les liens
     allowedDomains: { type: [String], default: [] }, // utilise si mode = whitelist
     blockedDomains: { type: [String], default: [] }, // utilise si mode = blacklist
+    allowGifs: { type: Boolean, default: true }, // les GIF (Tenor/Giphy/.gif) ne sont jamais consideres comme des "liens externes"
     action: ActionField,
     ...ExemptFields,
 

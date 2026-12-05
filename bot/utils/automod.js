@@ -2,7 +2,6 @@
 const spamCache = new Map(); // key: guildId-userId -> [timestamps]
 
 const INVITE_REGEX = /(discord\.gg|discordapp\.com\/invite|discord\.com\/invite)\/\S+/i;
-const LINK_REGEX = /(https?:\/\/[^\s]+)/i;
 const EMOJI_REGEX = /(<a?:\w+:\d+>|\p{Emoji_Presentation}|\p{Extended_Pictographic})/gu;
 const SPOILER_REGEX = /\|\|[\s\S]+?\|\|/;
 const HEADER_REGEX = /^#{1,3}\s/m;
@@ -53,18 +52,18 @@ function checkMarkdownAbuse(content) {
   return SPOILER_REGEX.test(content) || HEADER_REGEX.test(content) || CODEBLOCK_REGEX.test(content);
 }
 
-/** Extrait les noms d'hote (sans "www.") de toutes les URL presentes dans le texte. */
-function extractDomains(content) {
-  const matches = content.match(/https?:\/\/[^\s<>]+/gi) || [];
-  return matches
-    .map(url => {
-      try {
-        return new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
+/** Extrait toutes les URL brutes presentes dans le texte. */
+function extractUrls(content) {
+  return content.match(/https?:\/\/[^\s<>]+/gi) || [];
+}
+
+/** Nom d'hote (sans "www.") d'une URL, ou null si elle n'est pas analysable. */
+function urlDomain(urlString) {
+  try {
+    return new URL(urlString).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
 /** Vrai si `domain` correspond a l'un des domaines de `list` (ou a l'un de ses sous-domaines). */
@@ -75,14 +74,32 @@ function domainInList(domain, list) {
   });
 }
 
+// Services connus pour ne servir que des GIF (les liens vers ces domaines sont consideres comme des GIF,
+// meme sans extension .gif dans l'URL, car ce sont des pages de partage/redirection).
+const GIF_SERVICES = ['tenor.com', 'giphy.com'];
+
+/** Vrai si l'URL pointe vers un GIF : extension .gif, ou domaine d'un service de GIF connu. */
+function isGifUrl(urlString) {
+  const domain = urlDomain(urlString);
+  if (!domain) return false;
+  if (GIF_SERVICES.some(d => domain === d || domain.endsWith(`.${d}`))) return true;
+  try {
+    return /\.gif$/i.test(new URL(urlString).pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Vrai si le message doit etre sanctionne par la fonctionnalite "liens externes",
- * en tenant compte du mode (tout bloquer / whitelist / blacklist) ET du verrouillage
- * temporaire des nouveaux arrivants, qui prime sur le mode des que le membre est trop
- * recent (tous les liens sont alors bloques, meme ceux normalement autorises).
+ * en tenant compte : du verrouillage temporaire des nouveaux arrivants (prioritaire,
+ * bloque tout lien quel qu'il soit tant qu'il est actif), de l'autorisation des GIF
+ * (Tenor/Giphy/.gif, exclus de l'analyse si activee), puis du mode (tout bloquer /
+ * whitelist / blacklist) applique aux liens restants.
  */
 function checkLinks(message, linkCfg) {
-  if (!LINK_REGEX.test(message.content)) return false;
+  const urls = extractUrls(message.content);
+  if (urls.length === 0) return false;
 
   const lockoutCfg = linkCfg.newMemberLockout;
   if (lockoutCfg?.enabled && message.member?.joinedTimestamp) {
@@ -90,10 +107,14 @@ function checkLinks(message, linkCfg) {
     if (minutesSinceJoin < (lockoutCfg.minutes ?? 60)) return true;
   }
 
+  const allowGifs = linkCfg.allowGifs !== false; // true par defaut
+  const relevantUrls = allowGifs ? urls.filter(u => !isGifUrl(u)) : urls;
+  if (relevantUrls.length === 0) return false; // il n'y avait que des GIF, et ils sont autorises
+
   const mode = linkCfg.mode || 'all';
   if (mode === 'all') return true;
 
-  const domains = extractDomains(message.content);
+  const domains = relevantUrls.map(urlDomain).filter(Boolean);
   if (domains.length === 0) return true; // lien detecte mais non analysable -> on bloque par securite
 
   if (mode === 'whitelist') return domains.some(d => !domainInList(d, linkCfg.allowedDomains));

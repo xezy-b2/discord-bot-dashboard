@@ -6,6 +6,7 @@ import Toggle from '../components/Toggle';
 
 const PLATFORMS = [
   { value: 'twitch', label: '🟣 Twitch', placeholder: 'pseudo_twitch', help: 'Le pseudo exact de la chaîne (visible dans l\'URL twitch.tv/pseudo). Nécessite TWITCH_CLIENT_ID/SECRET dans le .env du bot.', defaultColor: '#9146FF' },
+  { value: 'kick', label: '🟢 Kick', placeholder: 'pseudo_kick', help: 'Le pseudo exact de la chaîne (visible dans l\'URL kick.com/pseudo). Fonctionnement best-effort (pas d\'API officielle simple) : Kick peut casser cette fonctionnalité sans préavis.', defaultColor: '#53FC18' },
   { value: 'youtube', label: '🔴 YouTube', placeholder: 'UCxxxxxxxxxxxxxxxxxxxxxx', help: 'L\'ID de chaîne YouTube (pas le nom) — visible dans Paramètres avancés de la chaîne. Nécessite YOUTUBE_API_KEY.', defaultColor: '#FF0000' },
   { value: 'tiktok', label: '⚫ TikTok', placeholder: 'pseudo_tiktok', help: 'Fonctionnement best-effort (pas d\'API officielle) : TikTok peut casser cette fonctionnalité sans préavis.', defaultColor: '#000000' },
   { value: 'epicgames', label: '⬛ Epic Games (jeux gratuits)', placeholder: 'global', help: 'Alerte quand de nouveaux jeux gratuits apparaissent sur l\'Epic Games Store. Mets n\'importe quel identifiant, ex: "global".', defaultColor: '#313131' },

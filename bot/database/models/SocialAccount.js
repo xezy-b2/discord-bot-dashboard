@@ -2,7 +2,7 @@ const { Schema, model } = require('mongoose');
 
 const SocialAccountSchema = new Schema({
   guildId: { type: String, required: true, index: true },
-  platform: { type: String, enum: ['twitch', 'youtube', 'tiktok', 'epicgames', 'steam'], required: true },
+  platform: { type: String, enum: ['twitch', 'kick', 'youtube', 'tiktok', 'epicgames', 'steam'], required: true },
   identifier: { type: String, required: true }, // pseudo Twitch/TikTok, ID de chaine YouTube, AppID Steam...
   displayName: { type: String, default: '' }, // nom affiche dans les notifications
   channelId: { type: String, required: true }, // salon Discord ou poster la notif

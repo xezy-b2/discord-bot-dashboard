@@ -1,6 +1,7 @@
 const { EmbedBuilder } = require('discord.js');
 const SocialAccount = require('../database/models/SocialAccount');
 const { checkTwitch } = require('../utils/socialPollers/twitch');
+const { checkKick } = require('../utils/socialPollers/kick');
 const { checkYoutube } = require('../utils/socialPollers/youtube');
 const { checkTiktok } = require('../utils/socialPollers/tiktok');
 const { checkEpicGames } = require('../utils/socialPollers/epicgames');
@@ -92,6 +93,24 @@ async function processTwitch(client, account) {
   account.lastState = { isLive: result.isLive };
 }
 
+async function processKick(client, account) {
+  const result = await checkKick(account.identifier);
+  const wasLive = account.lastState?.isLive;
+
+  if (!wasLive && result.isLive && account.lastState !== null) {
+    const embed = new EmbedBuilder()
+      .setColor('#53FC18')
+      .setTitle(`🟢 ${account.displayName || account.identifier} est en live sur Kick !`)
+      .setDescription(result.title || '')
+      .addFields({ name: 'Catégorie', value: result.categoryName || 'Inconnue' })
+      .setURL(result.url)
+      .setImage(result.thumbnailUrl ? `${result.thumbnailUrl}?t=${Date.now()}` : null);
+    await notify(client, account, embed);
+  }
+
+  account.lastState = { isLive: result.isLive };
+}
+
 async function processYoutube(client, account) {
   const result = await checkYoutube(account.identifier);
   if (!result) return;
@@ -173,6 +192,7 @@ async function processSteam(client, account) {
 
 const PROCESSORS = {
   twitch: processTwitch,
+  kick: processKick,
   youtube: processYoutube,
   tiktok: processTiktok,
   epicgames: processEpicGames,

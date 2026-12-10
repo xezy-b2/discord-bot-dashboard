@@ -244,7 +244,7 @@ export default function Automod() {
             <Toggle
               checked={cfg.link.allowGifs}
               onChange={v => updateFeature('link', { allowGifs: v })}
-              label="Toujours autoriser les GIF (Tenor, Giphy, .gif)"
+              label="Toujours autoriser les GIF (Tenor, Giphy, Klipy, .gif)"
             />
             <p className="text-[11px] text-white/30 mt-1.5">Ces liens ne sont jamais considérés comme des "liens externes", quel que soit le mode ci-dessous.</p>
           </div>

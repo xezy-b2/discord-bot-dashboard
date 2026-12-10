@@ -76,7 +76,7 @@ function domainInList(domain, list) {
 
 // Services connus pour ne servir que des GIF (les liens vers ces domaines sont consideres comme des GIF,
 // meme sans extension .gif dans l'URL, car ce sont des pages de partage/redirection).
-const GIF_SERVICES = ['tenor.com', 'giphy.com'];
+const GIF_SERVICES = ['tenor.com', 'giphy.com', 'klipy.com', 'klipy.co'];
 
 /** Vrai si l'URL pointe vers un GIF : extension .gif, ou domaine d'un service de GIF connu. */
 function isGifUrl(urlString) {
